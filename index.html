@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        var origDefineProperty = Object.defineProperty;
+        var isWalletCollisionProp = function (prop) {
+          return prop === "ethereum" || prop === "isZerion";
+        };
+        Object.defineProperty = function (target, prop, descriptor) {
+          try {
+            return origDefineProperty.call(Object, target, prop, descriptor);
+          } catch (err) {
+            var msg = err && err.message ? String(err.message) : "";
+            var isTargetWalletHost =
+              target === window ||
+              (typeof window !== "undefined" && window.ethereum && target === window.ethereum);
+            if (isTargetWalletHost && isWalletCollisionProp(prop) && /Cannot redefine property/i.test(msg)) {
+              return target;
+            }
+            throw err;
+          }
+        };
+
+        var isExtUrl = function (str) {
+          return (
+            typeof str === "string" &&
+            (str.indexOf("chrome-extension://") !== -1 || str.indexOf("moz-extension://") !== -1)
+          );
+        };
+        window.addEventListener(
+          "error",
+          function (event) {
+            var msg = event && event.message ? String(event.message) : "";
+            var stack = event && event.error && event.error.stack ? String(event.error.stack) : "";
+            if (
+              (isExtUrl(event && event.filename) || isExtUrl(stack)) &&
+              /Cannot redefine property|Failed to connect to MetaMask/i.test(msg)
+            ) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          "unhandledrejection",
+          function (event) {
+            var reason = event && event.reason;
+            var stack = reason && reason.stack ? String(reason.stack) : "";
+            var msg = reason && reason.message ? String(reason.message) : String(reason || "");
+            if (isExtUrl(stack) && /Failed to connect to MetaMask|Cannot redefine property/i.test(msg)) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <title>VeriNas — Web3 Intelligence &amp; Evidence Verification Network</title>
+    <meta
+      name="description"
+      content="Know what is happening. Understand what is true. See the evidence. Multi-agent Web3 claim verification with X Layer Testnet vUSDT payments and on-chain report commitments."
+    />
+    <meta property="og:title" content="VeriNas — Web3 Intelligence &amp; Evidence Verification Network" />
+    <meta
+      property="og:description"
+      content="Traceable, evidence-backed Web3 intelligence reports verified by specialized AI agents and anchored on X Layer Testnet."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F5F5FA] text-[#24243A] antialiased selection:bg-[#EDEDFC] selection:text-[#24243A]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

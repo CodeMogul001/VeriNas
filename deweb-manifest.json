@@ -1,0 +1,35 @@
+{
+  "name": "verinas-deweb",
+  "version": "1.0.0",
+  "ecosystem": "TapeOut Accelerate / DeWEB",
+  "frontend": {
+    "type": "static-spa",
+    "buildCommand": "npm run build",
+    "outputDirectory": "dist"
+  },
+  "backend": {
+    "runtime": "node-express",
+    "apiBasePath": "/api/v1",
+    "tapeApiCompatible": true
+  },
+  "blockchain": {
+    "network": "X Layer Testnet",
+    "chainId": 1952,
+    "rpcUrl": "https://testrpc.xlayer.tech/terigon",
+    "altRpcUrl": "https://xlayertestrpc.okx.com/terigon",
+    "explorerUrl": "https://www.okx.com/web3/explorer/xlayer-test",
+    "paymentToken": {
+      "name": "VeriNas Test USD",
+      "symbol": "vUSDT",
+      "address": "${USDT0_CONTRACT_ADDRESS}",
+      "decimals": 6,
+      "isTestnetToken": true
+    },
+    "gasToken": "OKB",
+    "contracts": {
+      "testToken": "contracts/src/VeriNasTestUSD.sol",
+      "payments": "contracts/src/VeriNasPayments.sol",
+      "registry": "contracts/src/VeriNasRegistry.sol"
+    }
+  }
+}

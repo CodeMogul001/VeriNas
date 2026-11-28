@@ -1,0 +1,6 @@
+{
+  "name": "VeriNas",
+  "description": "Web3 Intelligence and Evidence Verification Network for the X Layer and TapeOut DeWEB ecosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
