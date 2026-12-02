@@ -89,7 +89,7 @@ function Inner() {
   const priceH = inv ? formatUnits(BigInt(inv.price_units), dec) : cfg?.payment.price;
 
   return (
-    <main className="wrap" style={{ padding: "32px 20px" }}>
+    <main className="wrap page">
       <h2>Investigation workspace</h2>
       {cfg && !cfg.ready && <div className="banner" role="status"><strong>Payments are not enabled yet.</strong> The operator still needs to configure: {cfg.blockers.join("; ")}.</div>}
       {err && <ErrorBox msg={err} />}

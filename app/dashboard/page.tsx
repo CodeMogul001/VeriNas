@@ -10,7 +10,7 @@ export default function Dashboard() {
   const items = data?.items ?? [];
   const n = (f: (i: Item) => boolean) => items.filter(f).length;
   return (
-    <main className="wrap" style={{ padding: "32px 20px" }}>
+    <main className="wrap page">
       <h2>Dashboard</h2>
       {loading && <Loading />}
       {error && <ErrorBox msg={error} />}

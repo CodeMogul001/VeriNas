@@ -20,7 +20,7 @@ export default function Report({ params }: { params: Promise<{ id: string }> }) 
   const { id } = use(params);
   const { data: r, error, loading } = useApi<ReportBody>(`/api/reports/${id}`);
   return (
-    <main className="wrap" style={{ padding: "32px 20px" }}>
+    <main className="wrap page">
       {loading && <Loading />}{error && <ErrorBox msg={error} />}
       {r && (<>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}><h2 style={{ margin: 0 }}>Investigation report</h2><span className="pill">{r.network}</span><span className="spacer" />
@@ -29,7 +29,7 @@ export default function Report({ params }: { params: Promise<{ id: string }> }) 
           <div className="mono">ID {r.investigationId}</div><div className="muted">{new Date(r.generatedAt).toLocaleString()} · {r.type.replace(/_/g, " ")}</div>
           <div className="mono">{r.subject.address ?? r.subject.txHash}</div>{r.objective && <p>Objective: {r.objective}</p>}
         </div>
-        <div className="card" style={{ marginTop: 16 }}><h3>Executive summary <span className="pill warn">AI-generated</span></h3><p>{r.executiveSummary}</p><p className="muted">{r.disclaimer}</p></div>
+        <div className="doc" style={{ marginTop: 16 }}><h3>Executive summary <span className="pill warn">AI-generated</span></h3><p>{r.executiveSummary}</p><p className="muted">{r.disclaimer}</p></div>
         <div className="card" style={{ marginTop: 16 }}><h3>Confirmed on-chain facts</h3>{r.confirmedFacts.map((f) => <F key={f.id} f={f} kind="fact" />)}</div>
         {r.interpretations.length > 0 && <div className="card" style={{ marginTop: 16 }}><h3>Interpretations and hypotheses</h3>{r.interpretations.map((f) => <F key={f.id} f={f} kind="interp" />)}</div>}
         {r.riskIndicators.length > 0 && <div className="card" style={{ marginTop: 16 }}><h3>Risk indicators</h3>{r.riskIndicators.map((f) => <F key={f.id} f={f} kind={f.kind === "fact" ? "fact" : "interp"} />)}</div>}

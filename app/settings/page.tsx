@@ -7,7 +7,7 @@ export default function Settings() {
   const cfg = useApi<{ network: { name: string; chainId: number }; payment: { token: string; contract: string | null } }>("/api/config");
   const inv = useApi<{ items: Item[] }>("/api/investigations");
   return (
-    <main className="wrap" style={{ padding: "32px 20px" }}>
+    <main className="wrap page">
       <h2>Wallet and account</h2>
       {(me.loading || cfg.loading) && <Loading />}
       <div className="grid g2">

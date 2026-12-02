@@ -9,7 +9,7 @@ export default function History() {
   const [q, setQ] = useState(""); const [status, setStatus] = useState("");
   const { data, error, loading } = useApi<{ items: Item[] }>(`/api/investigations?q=${encodeURIComponent(q)}${status ? `&status=${status}` : ""}`);
   return (
-    <main className="wrap" style={{ padding: "32px 20px" }}>
+    <main className="wrap page">
       <h2>Investigation history</h2>
       <div className="grid g2"><div><label htmlFor="q">Search address, hash or ID</label><input id="q" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <div><label htmlFor="st">Status</label><select id="st" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option>{Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div></div>

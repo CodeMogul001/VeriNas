@@ -4,7 +4,7 @@ import { useApi, Loading, ErrorBox } from "@/components/ui";
 export default function Admin() {
   const { data, error, loading } = useApi<any>("/api/admin/stats");
   return (
-    <main className="wrap" style={{ padding: "32px 20px" }}>
+    <main className="wrap page">
       <h2>Admin</h2>{loading && <Loading />}{error && <ErrorBox msg={error} />}
       {data && (<>
         <div className="grid g3">
