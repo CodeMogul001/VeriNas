@@ -14,17 +14,19 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
     const { rows } = await db().query("SELECT id,status,payment_status,payment_tx_hash,price_units FROM investigations WHERE id=$1 AND owner=$2", [id, owner]);
     const inv = rows[0];
     if (!inv) throw new HttpError(404, "Not found");
-    if (inv.payment_status !== "verified" || !inv.payment_tx_hash) throw new HttpError(402, "Payment not verified");
+    const cfg = getConfig();
+    // Waiver is only valid while the operator keeps free mode on AND the row was created waived at price 0.
+    const waived = inv.payment_status === "waived" && cfg.free && BigInt(inv.price_units) === 0n;
+    if (!waived && (inv.payment_status !== "verified" || !inv.payment_tx_hash)) throw new HttpError(402, "Payment not verified");
     if (inv.status !== "queued") throw new HttpError(409, `Investigation is ${inv.status}; only queued investigations can start`);
 
-    // Independent re-verification against the chain before any agent runs.
-    const cfg = getConfig();
-    const re = await verifyPayment({
+    // Independent re-verification against the chain before any agent runs (skipped only for waived free runs).
+    const re = waived ? { ok: true as const } : await verifyPayment({
       client: getClient(), txHash: inv.payment_tx_hash, chainId: cfg.chainId, paymentsContract: cfg.paymentsContract!, usdt0: cfg.usdt0,
       expectedPayer: owner as `0x${string}`, investigationId: id, expectedAmount: BigInt(inv.price_units), expectedTreasury: cfg.treasury,
       confirmations: cfg.confirmations, hashUsedElsewhere: async () => false,
     });
-    if (!re.ok) throw new HttpError(402, `Payment re-verification failed: ${re.reason}`);
+    if (!re.ok) throw new HttpError(402, `Payment re-verification failed: ${(re as { reason: string }).reason}`);
 
     if (!(await claimForExecution(id))) throw new HttpError(409, "Already started");
     await audit(owner, "investigation.started", id);

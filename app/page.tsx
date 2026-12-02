@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getConfig } from "@/lib/config";
+
+export const dynamic = "force-dynamic";
 
 const caps: [string, string][] = [
   ["Wallet Intelligence", "Balances, activity patterns and frequent counterparties for any X Layer address."],
@@ -17,7 +20,7 @@ const steps: [string, string][] = [
 const agents = ["Wallet Intelligence", "Transaction Investigation", "Fund Flow", "Wallet Relationship", "Risk Intelligence", "Intelligence Report"];
 const faqs: [string, string][] = [
   ["Is every report based on real data?", "Yes. Findings come from X Layer mainnet data retrieved at investigation time. If data is unavailable, the report says so instead of filling the gap."],
-  ["What does an investigation cost?", "A fixed price in USDT0 on X Layer mainnet, shown before you confirm. There are no free runs."],
+  
   ["Can VeriNas tell me who owns a wallet?", "No. It reports observed activity. Shared activity never proves common ownership, and reports never label a wallet criminal."],
   ["What if an investigation fails after payment?", "It is shown as Failed, never as Completed. Contact the operator with your investigation ID; refunds are handled manually."],
 ];
@@ -43,6 +46,11 @@ function Trail() {
 }
 
 export default function Home() {
+  const cfg = getConfig();
+  const cost: [string, string] = cfg.free
+    ? ["What does an investigation cost?", `Nothing. Investigations are free right now, limited to ${cfg.freeDailyLimit} per wallet per day. Data is still read from X Layer mainnet.`]
+    : ["What does an investigation cost?", "A fixed price in USDT0 on X Layer mainnet, shown before you confirm."];
+  const faqList = [cost, ...faqs];
   return (
     <main>
       <div className="wrap hero">
@@ -78,10 +86,10 @@ export default function Home() {
           <p className="muted" style={{ margin: 0 }}><strong>Limitations:</strong> token transfers only; recent-block window; no external label data.</p>
         </div></section>
 
-      <section className="s wrap"><div className="split">
+      {!cfg.free && <section className="s wrap"><div className="split">
         <div><h2>Mainnet payments</h2></div>
         <p>Payments use real USDT0 on X Layer mainnet through the VeriNasPayments contract. Before any wallet prompt you see the token, exact amount, network, recipient and purpose. VeriNas asks you to approve exactly the price, never more, and starts an investigation only after its server verifies the payment on-chain.</p>
-      </div></section>
+      </div></section>}
 
       <section className="s wrap"><h2>Security and transparency</h2>
         <div className="grid g2">
@@ -89,7 +97,7 @@ export default function Home() {
           <div className="card"><ul style={{ margin: 0, paddingLeft: 18 }}><li>Facts and AI interpretations are labelled separately.</li><li>Every report lists its data limitations.</li><li>The payment contract has not been independently audited.</li></ul></div>
         </div></section>
 
-      <section className="s wrap"><h2>Questions</h2>{faqs.map(([q, a]) => <details className="faq" key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+      <section className="s wrap"><h2>Questions</h2>{faqList.map(([q, a]) => <details className="faq" key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
 
       <footer><div className="wrap">VeriNas runs on X Layer mainnet only. Reports describe observed activity and are not legal or financial advice. Documentation and social links are set by the operator.</div></footer>
     </main>

@@ -14,7 +14,6 @@ async function mk(status: string, pay: string) {
 
 run("database guarantees", () => {
   beforeAll(async () => { await db().query("INSERT INTO users(address) VALUES($1) ON CONFLICT DO NOTHING", [U]); });
-  afterAll(async () => { await db().end(); });
 
   it("only one concurrent request can claim a paid investigation", async () => {
     const id = await mk("queued", "verified");
@@ -27,7 +26,7 @@ run("database guarantees", () => {
     expect(await claimForExecution(await mk("completed", "verified"))).toBe(false);
   });
   it("a payment tx hash can be bound to only one investigation", async () => {
-    const h = "0x" + "cd".repeat(32);
+    const h = "0x" + randomUUID().replace(/-/g, "").repeat(2);
     const a = await mk("awaiting_payment", "none"), b = await mk("awaiting_payment", "none");
     await db().query("UPDATE investigations SET payment_tx_hash=$2 WHERE id=$1", [a, h]);
     await expect(db().query("UPDATE investigations SET payment_tx_hash=$2 WHERE id=$1", [b, h])).rejects.toMatchObject({ code: "23505" });
@@ -39,9 +38,23 @@ run("database guarantees", () => {
     expect(r).toEqual([true, true, true, false, false]);
   });
   it("a nonce can be used once", async () => {
-    await db().query("INSERT INTO auth_nonces(nonce,address,expires_at) VALUES('n1',$1,now()+interval '1 min')", [U]);
-    const q = "UPDATE auth_nonces SET used=true WHERE nonce='n1' AND used=false AND expires_at>now() RETURNING nonce";
+    const nonce = randomUUID().replace(/-/g, "");
+    await db().query("INSERT INTO auth_nonces(nonce,address,expires_at) VALUES($2,$1,now()+interval '1 min')", [U, nonce]);
+    const q = `UPDATE auth_nonces SET used=true WHERE nonce='${nonce}' AND used=false AND expires_at>now() RETURNING nonce`;
     expect((await db().query(q)).rowCount).toBe(1);
     expect((await db().query(q)).rowCount).toBe(0);
+  });
+});
+
+run("free mode (waived) guarantees", () => {
+  afterAll(async () => { await db().end(); });
+  it("a waived queued investigation can be claimed exactly once", async () => {
+    const id = await mk("queued", "waived");
+    const r = await Promise.all(Array.from({ length: 6 }, () => claimForExecution(id)));
+    expect(r.filter(Boolean)).toHaveLength(1);
+  });
+  it("an unpaid ('none') investigation is still never claimable", async () => {
+    expect(await claimForExecution(await mk("queued", "none"))).toBe(false);
+    expect(await claimForExecution(await mk("awaiting_payment", "waived"))).toBe(false);
   });
 });

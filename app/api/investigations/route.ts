@@ -12,10 +12,26 @@ export async function POST(req: Request) {
     const owner = await user("inv-create", 20);
     const p = createInvestigationSchema.safeParse(await req.json().catch(() => null));
     if (!p.success) throw new HttpError(400, p.error.issues.map((i) => i.message).join("; "));
+    const cfg0 = getConfig();
     const r = readiness();
-    if (!r.ready) return Response.json({ error: "Payments are not enabled yet", blockers: r.blockers }, { status: 503 });
+    if (!r.ready) return Response.json({ error: cfg0.free ? "Investigations are not enabled yet" : "Payments are not enabled yet", blockers: r.blockers }, { status: 503 });
     const cfg = getConfig();
     const id = randomUUID();
+    if (cfg.free) {
+      // Free mode abuse limits: daily cap per wallet and one run at a time.
+      const { rows: [u] } = await db().query(
+        `SELECT count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS today,
+                count(*) FILTER (WHERE status IN ('queued','processing'))::int AS active
+         FROM investigations WHERE owner=$1 AND payment_status='waived'`, [owner]);
+      if (u.today >= cfg.freeDailyLimit) throw new HttpError(429, `Daily limit reached (${cfg.freeDailyLimit} free investigations per wallet per 24 hours).`);
+      if (u.active >= 1) throw new HttpError(429, "Finish your current investigation before starting another.");
+      await db().query(
+        `INSERT INTO investigations(id,owner,type,subject_address,subject_tx_hash,objective,max_depth,price_units,status,payment_status)
+         VALUES($1,$2,$3,$4,$5,$6,$7,0,'queued','waived')`,
+        [id, owner, p.data.type, p.data.address ?? null, p.data.txHash ?? null, p.data.objective ?? null, p.data.maxDepth ?? 2]);
+      await audit(owner, "investigation.created_free", id);
+      return Response.json({ id, status: "queued", free: true }, { status: 201 });
+    }
     await db().query(
       `INSERT INTO investigations(id,owner,type,subject_address,subject_tx_hash,objective,max_depth,price_units)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,

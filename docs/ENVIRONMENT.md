@@ -20,3 +20,6 @@
 
 Contract deployment only (never in the web app's environment): DEPLOYER_PRIVATE_KEY, VERINAS_OWNER_ADDRESS, PRICE_BASE_UNITS, CONFIRM_MAINNET_DEPLOY.
 Use a dedicated deployer wallet with a small OKB balance; use a hardware wallet or multisig as owner and treasury.
+
+## Free mode ($0 investigations)
+Set `VERINAS_FIXED_PRICE_USDT0=0` (explicitly; unset is NOT free). Users still sign in with their wallet, data is still read from X Layer mainnet, and no payment contract, treasury or USDT0 decimals are needed. No wallet transaction is ever requested. Limits: `VERINAS_FREE_DAILY_LIMIT` per wallet per 24h and one active run at a time. Rows are stored with payment status `waived` and execution refuses waived rows unless free mode is still on. Costs (Gemini, RPC/indexer quota) fall on you; set the limit accordingly. Run `npm run migrate` (migration 002).

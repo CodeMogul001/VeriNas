@@ -25,12 +25,12 @@ export async function rateLimit(key: string, limit: number, windowSec: number): 
 }
 
 /**
- * Atomically moves a paid investigation queued -> processing.
+ * Atomically moves a paid (or operator-waived) investigation queued -> processing.
  * Returns false if another request already claimed it (prevents double execution).
  */
 export async function claimForExecution(id: string): Promise<boolean> {
   const r = await db().query(
     `UPDATE investigations SET status='processing', started_at=now()
-     WHERE id=$1 AND status='queued' AND payment_status='verified'`, [id]);
+     WHERE id=$1 AND status='queued' AND payment_status IN ('verified','waived')`, [id]);
   return r.rowCount === 1;
 }

@@ -22,7 +22,7 @@ export function StatusPill({ s }: { s: string }) {
   const cls = s === "completed" ? "ok" : s === "failed" ? "bad" : s === "awaiting_payment" ? "warn" : "";
   return <span className={`pill ${cls}`}>{STATUS_LABEL[s] ?? s}</span>;
 }
-export const PAY_LABEL: Record<string, string> = { none: "Not paid", pending: "Pending", verified: "Verified", failed: "Failed" };
+export const PAY_LABEL: Record<string, string> = { none: "Not paid", waived: "Free", pending: "Pending", verified: "Verified", failed: "Failed" };
 export const short = (a?: string | null) => (a ? `${a.slice(0, 8)}…${a.slice(-6)}` : "—");
 export function Loading() { return <div className="card"><div className="skeleton" style={{ width: "40%" }} /><br /><div className="skeleton" /></div>; }
 export function ErrorBox({ msg }: { msg: string }) {

@@ -14,3 +14,6 @@ Known limitations
 - Gemini integration and OKLink adapter have not been exercised against the live services; the frontend wallet flow has not been tested with a real wallet; nothing was run against live X Layer RPC (blocked in the build sandbox).
 - No static analysis (Slither) or fuzzing was run on the contract; no gas measurements.
 - Contract compiled in tests with the npm `solc` (solcjs) because the compiler download was blocked.
+
+## Free mode
+Waived investigations bypass payment verification by design (operator setting). Abuse controls: wallet signature required, per-wallet daily cap, one concurrent run, per-endpoint rate limits. A wallet is free to create many addresses, so the cap is a speed bump, not a guarantee; add IP/captcha/allowlist controls before opening to the public.

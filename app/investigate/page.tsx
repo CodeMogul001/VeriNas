@@ -8,7 +8,7 @@ import { investigationIdToBytes32 } from "@/lib/payments/verify";
 import { approveExact, currentAccount, payInvestigation, readAllowance } from "@/lib/client/wallet";
 import { ErrorBox, StatusPill } from "@/components/ui";
 
-type Cfg = { ready: boolean; blockers: string[]; network: { name: string; chainId: number; explorerUrl: string };
+type Cfg = { free?: boolean; freeDailyLimit?: number; ready: boolean; blockers: string[]; network: { name: string; chainId: number; explorerUrl: string };
   payment: { token: Hex; symbol: string; decimals: number | null; price: string | null; priceUnits: string | null; contract: Hex | null; treasury: Hex | null } };
 type Inv = { id: string; status: string; payment_status: string; payment_failure?: string; error?: string; price_units: string; type: string };
 
@@ -91,7 +91,7 @@ function Inner() {
   return (
     <main className="wrap page">
       <h2>Investigation workspace</h2>
-      {cfg && !cfg.ready && <div className="banner" role="status"><strong>Payments are not enabled yet.</strong> The operator still needs to configure: {cfg.blockers.join("; ")}.</div>}
+      {cfg && !cfg.ready && <div className="banner" role="status"><strong>{cfg.free ? "Investigations are not enabled yet." : "Payments are not enabled yet."}</strong> The operator still needs to configure: {cfg.blockers.join("; ")}.</div>}
       {err && <ErrorBox msg={err} />}
 
       {!inv && (
@@ -103,8 +103,8 @@ function Inner() {
           {type === "fund_flow" && (<><label htmlFor="d">Tracing depth (1–4)</label><input id="d" type="number" min={1} max={4} value={depth} onChange={(e) => setDepth(Number(e.target.value))} /></>)}
           <label htmlFor="o">Objective (optional)</label>
           <textarea id="o" rows={3} maxLength={500} value={objective} onChange={(e) => setObjective(e.target.value)} />
-          <p className="muted">Network: X Layer Mainnet (196) · Price: {cfg?.payment.price ? `${cfg.payment.price} USDT0` : "not configured"} per investigation. You'll review everything before any payment.</p>
-          <button className="btn" disabled={!subject || !cfg?.ready || busy === "create"} onClick={create}>{busy === "create" ? "Creating…" : "Continue to review"}</button>
+          <p className="muted">Network: X Layer Mainnet (196) · {cfg?.free ? `Free: no payment or wallet transaction needed (limit ${cfg.freeDailyLimit} per wallet per day).` : `Price: ${cfg?.payment.price ? `${cfg.payment.price} USDT0` : "not configured"} per investigation. You'll review everything before any payment.`}</p>
+          <button className="btn" disabled={!subject || !cfg?.ready || busy === "create"} onClick={create}>{busy === "create" ? "Creating…" : cfg?.free ? "Create investigation" : "Continue to review"}</button>
         </div>
       )}
 
@@ -113,7 +113,7 @@ function Inner() {
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}><h3 style={{ margin: 0 }}>Investigation <span className="mono">{inv.id}</span></h3><StatusPill s={inv.status} /></div>
           {inv.payment_failure && <div className="banner err" style={{ marginTop: 10 }}>Last payment attempt rejected: {inv.payment_failure}</div>}
 
-          {inv.status === "awaiting_payment" && cfg?.payment.contract && (<>
+          {inv.status === "awaiting_payment" && !cfg?.free && cfg?.payment.contract && (<>
             <h3 style={{ marginTop: 18 }}>Review payment</h3>
             <div className="banner">⚠ <strong>Real funds on mainnet.</strong> This sends real USDT0 on X Layer Mainnet. Check every line before confirming.</div>
             <table><tbody>
@@ -130,7 +130,7 @@ function Inner() {
           </>)}
 
           {note && <p className="muted" role="status">{note}</p>}
-          {inv.status === "queued" && <p><button className="btn" disabled={busy === "exec"} onClick={execute}>Start investigation</button> <span className="muted">Payment verified.</span></p>}
+          {inv.status === "queued" && <p><button className="btn" disabled={busy === "exec"} onClick={execute}>Start investigation</button> <span className="muted">{inv.payment_status === "waived" ? "No payment required." : "Payment verified."}</span></p>}
           {inv.status === "processing" && <p className="muted" role="status">Agents are analysing on-chain data. This page updates automatically.</p>}
           {inv.status === "completed" && <p><Link className="btn" href={`/reports/${inv.id}`}>View report</Link></p>}
           {inv.status === "failed" && <div className="banner err">Investigation failed: {inv.error ?? "unknown error"}. It is not marked as completed. Contact the operator with ID {inv.id} regarding your payment.</div>}

@@ -68,3 +68,13 @@ describe("heuristics", () => {
     expect(r.findings[0].title).toMatch(/No heuristic/); expect(r.limitations.some((l) => l.code === "RISK_SCOPE")).toBe(true);
   });
 });
+
+describe("free mode config", () => {
+  it("is on only when price is explicitly 0", () => {
+    delete process.env.VERINAS_FIXED_PRICE_USDT0; expect(getConfig().free).toBe(false);
+    process.env.VERINAS_FIXED_PRICE_USDT0 = "5"; expect(getConfig().free).toBe(false);
+    process.env.VERINAS_FIXED_PRICE_USDT0 = ""; expect(getConfig().free).toBe(false);
+    for (const v of ["0", "0.0", "00"]) { process.env.VERINAS_FIXED_PRICE_USDT0 = v; expect(getConfig().free).toBe(true); expect(getConfig().priceUnits).toBe(0n); }
+    delete process.env.VERINAS_FIXED_PRICE_USDT0;
+  });
+});

@@ -29,14 +29,18 @@ export function getConfig() {
   }
   const decimals = process.env.USDT0_DECIMALS ? Number(process.env.USDT0_DECIMALS) : undefined;
   const priceHuman = process.env.VERINAS_FIXED_PRICE_USDT0;
+  // Operator-chosen free mode: price explicitly set to 0. Never inferred from a missing value.
+  const free = priceHuman !== undefined && /^0+(\.0+)?$/.test(priceHuman.trim());
   return {
+    free,
+    freeDailyLimit: Number(process.env.VERINAS_FREE_DAILY_LIMIT ?? 5),
     chainId,
     rpcUrl: process.env.XLAYER_RPC_URL ?? XLAYER_MAINNET.defaultRpc,
     explorerUrl: process.env.XLAYER_EXPLORER_URL ?? XLAYER_MAINNET.defaultExplorer,
     usdt0,
     usdt0Decimals: decimals,
     priceHuman,
-    priceUnits: priceHuman && decimals !== undefined ? parseUnits(priceHuman, decimals) : undefined,
+    priceUnits: free ? 0n : priceHuman && decimals !== undefined ? parseUnits(priceHuman, decimals) : undefined,
     paymentsContract: addr(process.env.VERINAS_PAYMENTS_CONTRACT),
     treasury: addr(process.env.VERINAS_TREASURY_ADDRESS),
     admins: (process.env.VERINAS_ADMIN_ADDRESS ?? "").split(",").map((s) => s.trim()).filter(Boolean).map((a) => getAddress(a)),
