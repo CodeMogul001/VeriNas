@@ -31,11 +31,11 @@ function Trail() {
   return (
     <div className="trail" role="img" aria-label="Sample diagram of funds moving from a subject wallet through intermediate wallets">
       <svg viewBox="0 0 400 300">
-        {edges.map(([a, b], i) => <line key={i} className="edge" x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="#7778C8" strokeWidth="2" strokeLinecap="round" />)}
+        {edges.map(([a, b], i) => <line key={i} className="edge" x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="#B9BAEA" strokeWidth="2.5" strokeLinecap="round" />)}
         {nodes.map((n, i) => (
           <g key={i}>
-            <circle cx={n.x} cy={n.y} r={i === 0 ? 24 : 17} fill={i === 0 ? "#7778C8" : "#EDEDFC"} stroke="#7778C8" strokeWidth="2" />
-            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize={i === 0 ? 11 : 12} fontWeight="600" fill={i === 0 ? "#fff" : "#5E5FB0"} fontFamily="Inter, sans-serif">{n.l}</text>
+            <circle cx={n.x} cy={n.y} r={i === 0 ? 24 : 17} fill={i === 0 ? "#B3B4EA" : "#F0F0FD"} stroke={i === 0 ? "#9C9DDD" : "#CFD0F2"} strokeWidth="2" />
+            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize={i === 0 ? 11 : 12} fontWeight="600" fill={i === 0 ? "#2F3080" : "#5E5FB0"} fontFamily="Inter, sans-serif">{n.l}</text>
           </g>
         ))}
         <text x="125" y="96" fontSize="10" fill="#6B6C82" fontFamily="JetBrains Mono, monospace">0xSAMPLE…</text>

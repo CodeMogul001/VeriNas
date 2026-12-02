@@ -130,7 +130,7 @@ function Inner() {
           </>)}
 
           {note && <p className="muted" role="status">{note}</p>}
-          {inv.status === "queued" && <p><button className="btn" disabled={busy === "exec"} onClick={execute}>Start investigation</button> <span className="muted">{inv.payment_status === "waived" ? "No payment required." : "Payment verified."}</span></p>}
+          {inv.status === "queued" && <p style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}><button className="btn" disabled={busy === "exec"} onClick={execute}>Start investigation</button><span className="muted">{inv.payment_status === "waived" ? "No payment required." : "Payment verified."}</span></p>}
           {inv.status === "processing" && <p className="muted" role="status">Agents are analysing on-chain data. This page updates automatically.</p>}
           {inv.status === "completed" && <p><Link className="btn" href={`/reports/${inv.id}`}>View report</Link></p>}
           {inv.status === "failed" && <div className="banner err">Investigation failed: {inv.error ?? "unknown error"}. It is not marked as completed. Contact the operator with ID {inv.id} regarding your payment.</div>}
