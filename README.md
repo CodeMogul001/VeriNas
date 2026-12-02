@@ -5,6 +5,8 @@ AI-assisted on-chain investigations for **X Layer mainnet (chain 196)**, paid pe
 ```
 npm install && cd contracts && npm install && cd ..
 cp .env.example .env     # fill in per docs/ENVIRONMENT.md
+npm run db:up            # local Postgres (or point DATABASE_URL at your own)
+# DATABASE_URL=postgres://verinas:verinas@localhost:5432/verinas
 npm run migrate
 npm run dev
 npm test                 # unit + (with DATABASE_URL on a TEST db) DB integration tests

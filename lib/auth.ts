@@ -76,6 +76,11 @@ export class HttpError extends Error {
 }
 export function errorResponse(e: unknown) {
   if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
+  const msg = e instanceof Error ? e.message : "";
+  if (msg.startsWith("DATABASE_URL") || (e as { code?: string })?.code === "ECONNREFUSED")
+    return Response.json({ error: "Database unavailable. Set DATABASE_URL, start Postgres and run `npm run migrate` (see README)." }, { status: 503 });
+  if (msg.startsWith("VERINAS_SESSION_SECRET"))
+    return Response.json({ error: "Server misconfigured: VERINAS_SESSION_SECRET is missing or too short." }, { status: 503 });
   console.error(e);
   return Response.json({ error: "Internal error" }, { status: 500 });
 }
